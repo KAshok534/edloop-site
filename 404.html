@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <title>EdLoop</title>
   <meta name="description" content="Practise real JEE Main and EAPCET past questions with friends, live. Free on Google Play.">
-  <!-- One static link preview for every share path (/r/, /f/, /c/, /q/): GitHub Pages serves this file for all of them. -->
+  <!-- One static link preview for every share path (/r/, /f/, /c/, /q/, /t/): GitHub Pages serves this file for all of them. -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="EdLoop">
   <meta property="og:title" content="You're invited to EdLoop">
@@ -107,6 +107,20 @@
         <li>If it does not, open this link again on your phone (<strong id="question-code-2"></strong>).</li>
       </ol>
     </section>
+    <section id="report" class="room-card" hidden>
+      <p class="legal-eyebrow">Your test report</p>
+      <h1 id="report-title">Open your test in EdLoop</h1>
+      <p class="tagline" id="report-what">Your marks, where your time went and the questions worth another try are waiting in the app.</p>
+      <p class="room-note" id="report-opening" hidden>Opening EdLoop on the web…</p>
+      <div class="room-actions">
+        <a class="button" id="report-open" href="#">Open in the EdLoop app</a>
+        <a class="button room-play" id="report-web" href="https://app.edloop.in/">Open on the web</a>
+      </div>
+      <ol class="room-steps">
+        <li>On your phone, the EdLoop app opens this test by itself once it is up to date on Google Play.</li>
+        <li>On a laptop it opens in EdLoop on the web, app.edloop.in: sign in with the same Google account.</li>
+      </ol>
+    </section>
     <section id="missing" class="room-card" hidden>
       <p class="legal-eyebrow">Not found</p>
       <h1>This page does not exist</h1>
@@ -165,6 +179,29 @@
       // links without it, including every link shared before that release, belong to EdLoop JEE
       var cfgAll = window.EDLOOP || {};
       var tagged = new URLSearchParams(location.search).get('app') === 'eapcet' ? { pkg: 'in.edloop.eapcet', live: !!cfgAll.eapcetLive } : null;
+      // A test report link from the report email (edloop.in/t/<test id>[?do=practise][&app=eapcet]). The app opens it
+      // itself when installed and up to date (App Links). Everyone else: laptops and iPhones go straight to the web app
+      // (app.edloop.in/?exam=<app>#/t/<id>[?do=practise]); Android phones see this card with both ways to open it.
+      var tm = location.pathname.match(/^\/t\/([0-9a-fA-F-]{36})\/?$/);
+      if (tm) {
+        var tid = tm[1].toLowerCase(), qs = new URLSearchParams(location.search);
+        var exam = qs.get('app') === 'eapcet' ? 'eapcet' : 'jee';
+        var practise = qs.get('do') === 'practise';
+        var web = 'https://app.edloop.in/?exam=' + exam + '#/t/' + tid + (practise ? '?do=practise' : '');
+        var pkg = exam === 'eapcet' ? 'in.edloop.eapcet' : 'in.edloop.jee';
+        document.title = 'Your test report - EdLoop' + (exam === 'eapcet' ? ' EAPCET' : '');
+        if (practise) document.getElementById('report-title').textContent = 'Practise these questions again';
+        if (exam === 'eapcet') document.body.classList.add('app-eapcet');
+        document.getElementById('report-web').href = web;
+        document.getElementById('report-open').href = 'intent://edloop.in/t/' + tid + location.search +
+          '#Intent;scheme=https;package=' + pkg + ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+        document.getElementById('report').hidden = false;
+        if (!/Android/i.test(navigator.userAgent)) {
+          document.getElementById('report-opening').hidden = false;
+          location.replace(web);
+        }
+        return;
+      }
       var f = location.pathname.match(/^\/f\/([A-Za-z0-9]{8})\/?$/);
       if (f) {
         var id = f[1].toUpperCase();

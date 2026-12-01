@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142444">
+  <meta name="robots" content="noindex">
+  <title>Test report emails - EdLoop</title>
+  <meta name="description" content="Turn off EdLoop test report emails.">
+  <link rel="icon" href="/assets/brand/mark-small.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/brand/icon-512.png">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/premium.css?v=20">
+  <link rel="stylesheet" href="/pages.css?v=2">
+  <script src="/config.js?v=4"></script>
+<!-- Cloudflare Web Analytics (cookieless, no personal data) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "b64b09709b884bb9b30acd85269b2f0f"}'></script>
+</head>
+<body class="share">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand eo-anim eo-hover" href="/" aria-label="EdLoop home">
+        <svg class="brand-mark eo-mark" viewBox="16 8 208 124" aria-hidden="true" focusable="false"><defs><linearGradient id="eoG-h" gradientUnits="userSpaceOnUse" x1="21" y1="120" x2="219" y2="20"><stop offset="0" stop-color="#4a63f5"/><stop offset=".5" stop-color="#2f8af7"/><stop offset="1" stop-color="#22d3ee"/></linearGradient><mask id="eoM-h" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="140"><rect width="240" height="140" fill="#fff"/><path class="s sx" pathLength="1" d="M146.5 44.5 C128 62 106 116 78 116" fill="none" stroke="#000" stroke-width="34"/></mask></defs><g transform="matrix(1 0 0 -1 0 140)" fill="none" stroke="url(#eoG-h)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><g mask="url(#eoM-h)"><path class="s s1" pathLength="1" d="M66 70 L108 70"/><path class="s s3" pathLength="1" d="M108 70 C122 70 134 84 146.5 95.5"/></g><path class="s s2" pathLength="1" d="M78 116 A46 46 0 1 1 107.6 34.8"/><path class="s s4" pathLength="1" d="M146.5 95.5 A36 36 0 1 0 146.5 44.5 C128 62 106 116 78 116"/></g></svg>
+        <span class="brand-word"><span class="eo-ed">Ed</span><span class="brand-loop eo-loop">Loop</span></span>
+      </a>
+    </div>
+  </header>
+  <main id="main" class="share-main wrap">
+    <!-- The turn-off link in a test report email lands here (the report-mail function's GET redirects with ?u=<token>,
+         never changing anything itself, because mail scanners open links). The button posts the token to the function,
+         which turns the emails off and sends the browser back here with ?done=1. ?dev=1 = Avarta Dev (testing). -->
+    <section id="ask" class="room-card" hidden>
+      <p class="legal-eyebrow">Test report emails</p>
+      <h1>Stop the test report emails?</h1>
+      <p class="tagline">After each full past paper, EdLoop emails you a short report of it. Turn these emails off and you will get no more of them. Your tests and results in the app stay as they are.</p>
+      <form id="off-form" method="post" action="#">
+        <div class="room-actions">
+          <button class="button" type="submit">Turn off test report emails</button>
+          <a class="button room-play" href="/">Keep them</a>
+        </div>
+      </form>
+      <p class="room-note">You can turn them back on any time: EdLoop &rarr; Settings &rarr; Email me my test reports.</p>
+    </section>
+    <section id="done" class="room-card" hidden>
+      <p class="legal-eyebrow">Test report emails</p>
+      <h1>Done. No more test report emails</h1>
+      <p class="tagline">You will not get a report email after your tests any more. To turn them back on, open EdLoop &rarr; Settings &rarr; Email me my test reports.</p>
+      <div class="room-actions"><a class="button" href="/">Go to the EdLoop home page</a></div>
+    </section>
+    <section id="bad" class="room-card" hidden>
+      <p class="legal-eyebrow">Test report emails</p>
+      <h1>This link is not complete</h1>
+      <p class="tagline">Open the turn-off link from the bottom of a report email again, or switch the emails off in EdLoop &rarr; Settings &rarr; Email me my test reports.</p>
+    </section>
+  </main>
+  <script>
+    (function () {
+      var qs = new URLSearchParams(location.search);
+      var fn = qs.get('dev') === '1'
+        ? 'https://glrxusthavqwnypuixnl.supabase.co/functions/v1/report-mail'
+        : 'https://jhocuzkvbwhisbeghdkl.supabase.co/functions/v1/report-mail';
+      if (qs.get('done') === '1') { document.getElementById('done').hidden = false; return; }
+      var u = qs.get('u') || '';
+      if (!/^[0-9a-fA-F-]{36}$/.test(u)) { document.getElementById('bad').hidden = false; return; }
+      document.getElementById('off-form').action = fn + '?u=' + encodeURIComponent(u);
+      document.getElementById('ask').hidden = false;
+    })();
+  </script>
+</body>
+</html>
