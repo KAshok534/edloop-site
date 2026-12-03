@@ -179,13 +179,14 @@
       // links without it, including every link shared before that release, belong to EdLoop JEE
       var cfgAll = window.EDLOOP || {};
       var tagged = new URLSearchParams(location.search).get('app') === 'eapcet' ? { pkg: 'in.edloop.eapcet', live: !!cfgAll.eapcetLive } : null;
-      // A test report link from the report email (edloop.in/t/<test id>[?do=practise][&app=eapcet]). The app opens it
+      // A test report link from the report email: edloop.in/t/<test id>[?do=practise] (EdLoop JEE) or
+      // edloop.in/te/<test id>?app=eapcet[&do=practise] (EdLoop EAPCET; each app claims only its own path). The app opens it
       // itself when installed and up to date (App Links). Everyone else: laptops and iPhones go straight to the web app
       // (app.edloop.in/?exam=<app>#/t/<id>[?do=practise]); Android phones see this card with both ways to open it.
-      var tm = location.pathname.match(/^\/t\/([0-9a-fA-F-]{36})\/?$/);
+      var tm = location.pathname.match(/^\/(te?)\/([0-9a-fA-F-]{36})\/?$/);
       if (tm) {
-        var tid = tm[1].toLowerCase(), qs = new URLSearchParams(location.search);
-        var exam = qs.get('app') === 'eapcet' ? 'eapcet' : 'jee';
+        var tid = tm[2].toLowerCase(), qs = new URLSearchParams(location.search);
+        var exam = tm[1] === 'te' || qs.get('app') === 'eapcet' ? 'eapcet' : 'jee';
         var practise = qs.get('do') === 'practise';
         var web = 'https://app.edloop.in/?exam=' + exam + '#/t/' + tid + (practise ? '?do=practise' : '');
         var pkg = exam === 'eapcet' ? 'in.edloop.eapcet' : 'in.edloop.jee';
@@ -193,7 +194,7 @@
         if (practise) document.getElementById('report-title').textContent = 'Practise these questions again';
         if (exam === 'eapcet') document.body.classList.add('app-eapcet');
         document.getElementById('report-web').href = web;
-        document.getElementById('report-open').href = 'intent://edloop.in/t/' + tid + location.search +
+        document.getElementById('report-open').href = 'intent://edloop.in/' + (exam === 'eapcet' ? 'te' : 't') + '/' + tid + location.search +
           '#Intent;scheme=https;package=' + pkg + ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
         document.getElementById('report').hidden = false;
         if (!/Android/i.test(navigator.userAgent)) {
